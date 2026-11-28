@@ -1,0 +1,29 @@
+plugins { id 'java' }
+
+repositories {
+    maven { url = 'https://repo.runelite.net'; content { includeGroupByRegex('net\\.runelite.*') } }
+    mavenCentral()
+}
+
+def runeLiteVersion = providers.gradleProperty('runelite.version').orElse('1.13.8').get()
+dependencies {
+    compileOnly "net.runelite:client:${runeLiteVersion}"
+    testImplementation "net.runelite:client:${runeLiteVersion}"
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:4.11.0'
+}
+
+group = 'com.visualreadycheck'
+version = '0.1.2'
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(11)
+}
+tasks.named('jar', Jar) { from('LICENSE') }
+tasks.register('run', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.visualreadycheck.VisualReadyCheckLauncher'
+    jvmArgs '-ea'
+    args '--developer-mode'
+}
